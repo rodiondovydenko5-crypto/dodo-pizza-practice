@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "name": "Пепперони",
+    "category": "Пиццы",
+    "description": "Пикантная пепперони, сыр и томатный соус.",
+    "price": 599,
+    "image": "images/pepperoni.webp",
+    "tag": "Хит"
+  },
+  {
+    "id": 2,
+    "name": "Сырная",
+    "category": "Пиццы",
+    "description": "Много тянущегося сыра и нежный сливочный вкус.",
+    "price": 549,
+    "image": "images/cheese.webp",
+    "tag": "Популярно"
+  },
+  {
+    "id": 3,
+    "name": "Ветчина и грибы",
+    "category": "Пиццы",
+    "description": "Ветчина, шампиньоны, сыр и фирменный соус.",
+    "price": 629,
+    "image": "images/ham-mushroom.webp",
+    "tag": ""
+  },
+  {
+    "id": 4,
+    "name": "Маргарита",
+    "category": "Пиццы",
+    "description": "Томаты, моцарелла и ароматные итальянские травы.",
+    "price": 499,
+    "image": "images/margarita.webp",
+    "tag": "Классика"
+  },
+  {
+    "id": 5,
+    "name": "Картофель по-деревенски",
+    "category": "Закуски",
+    "description": "Золотистые дольки картофеля со специями.",
+    "price": 229,
+    "image": "images/potatoes.webp",
+    "tag": ""
+  },
+  {
+    "id": 6,
+    "name": "Куриные кусочки",
+    "category": "Закуски",
+    "description": "Нежная курица в хрустящей панировке.",
+    "price": 299,
+    "image": "images/chicken-bites.webp",
+    "tag": ""
+  },
+  {
+    "id": 7,
+    "name": "Морс ягодный",
+    "category": "Напитки",
+    "description": "Освежающий ягодный напиток, 0,5 л.",
+    "price": 149,
+    "image": "images/berry-mors.webp",
+    "tag": ""
+  },
+  {
+    "id": 8,
+    "name": "Чизкейк",
+    "category": "Десерты",
+    "description": "Нежный сливочный десерт с мягкой текстурой.",
+    "price": 249,
+    "image": "images/cheesecake.webp",
+    "tag": ""
+  },
+  {
+    "id": 9,
+    "name": "Кола",
+    "category": "Напитки",
+    "description": "Газированный напиток, 0,5 л.",
+    "price": 139,
+    "image": "dobraya_cola.png",
+    "tag": ""
+  }
+]

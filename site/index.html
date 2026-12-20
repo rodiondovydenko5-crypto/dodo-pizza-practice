@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Додо Пицца — учебный проект</title>
+<style>
+:root{
+  --orange:#f36f21;
+  --orange-dark:#da5d18;
+  --ink:#232323;
+  --muted:#6f6f6f;
+  --line:#ede5df;
+  --bg:#fff9f4;
+  --shadow:0 14px 35px rgba(45,25,11,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+img{max-width:100%;display:block}
+button,input{font:inherit}
+button{cursor:pointer}
+
+.note{
+  background:#fff1e5;color:#8d4b16;text-align:center;
+  padding:9px 14px;font-size:12px;font-weight:700
+}
+
+header{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)
+}
+.nav{
+  max-width:1140px;margin:auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px
+}
+.logo-wrap{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo-img{height:42px;width:auto;object-fit:contain}
+.links{display:flex;gap:24px;align-items:center}
+.links a{text-decoration:none;color:#444;font-size:14px;font-weight:700}
+.links a:hover{color:var(--orange)}
+.cartbtn,.primary{
+  border:0;background:var(--orange);color:#fff;border-radius:12px;
+  padding:12px 16px;font-weight:700;box-shadow:0 7px 18px rgba(243,111,33,.18)
+}
+.cartbtn:hover,.primary:hover{background:var(--orange-dark)}
+.count{
+  display:inline-grid;place-items:center;min-width:22px;height:22px;
+  padding:0 6px;margin-left:6px;background:#fff;color:var(--orange);
+  border-radius:20px;font-size:12px;font-weight:700
+}
+
+.hero-wrap{max-width:1140px;margin:24px auto 0;padding:0 20px}
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;min-height:420px;
+  display:flex;align-items:center;background:#0b0b0b
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.55) 34%, rgba(0,0,0,.18) 62%, rgba(0,0,0,.06) 100%),
+             url('images/hero-photo.webp') center/cover no-repeat;
+}
+.hero-copy{position:relative;z-index:1;max-width:500px;padding:48px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:#ffb17e}
+h1{margin:14px 0 15px;font-size:clamp(40px,6vw,62px);line-height:.96;letter-spacing:-2.6px;color:#fff}
+.hero p{margin:0;max-width:420px;color:#f3e6dd;line-height:1.6;font-size:16px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.ghost{
+  border:1px solid rgba(255,255,255,.4);color:#fff;background:transparent;
+  border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none
+}
+
+.benefits{
+  max-width:1140px;margin:18px auto 0;padding:0 20px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px
+}
+.benefit{
+  border:1px solid var(--line);border-radius:18px;background:#fff;padding:16px 18px;
+  display:flex;align-items:center;gap:14px
+}
+.benefit .icon{font-size:28px}
+.benefit strong{display:block;font-size:15px}
+.benefit span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+
+main{max-width:1140px;margin:60px auto 0;padding:0 20px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
+.head h2{margin:0;font-size:36px;letter-spacing:-1.3px}
+.head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter{
+  border:1px solid #e6ddd5;background:#fff;color:#444;border-radius:999px;
+  padding:9px 15px;font-size:13px;font-weight:700
+}
+.filter.active,.filter:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.products{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px
+}
+.card{
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;
+  transition:transform .18s ease, box-shadow .18s ease
+}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card-img{
+  position:relative;height:210px;background:#f5f5f5;overflow:hidden
+}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.tag{
+  position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:999px;
+  background:#fff;color:var(--orange-dark);font-size:11px;font-weight:800
+}
+.info{padding:16px}
+.info h3{margin:0 0 8px;font-size:19px}
+.info p{margin:0;min-height:40px;font-size:13px;line-height:1.52;color:var(--muted)}
+.bottom{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px
+}
+.price{font-size:20px;font-weight:800}
+.add{
+  border:0;background:#fff0e5;color:var(--orange-dark);border-radius:11px;
+  padding:10px 14px;font-weight:800
+}
+.add:hover{background:var(--orange);color:#fff}
+
+.promo{
+  max-width:1100px;margin:65px auto 0;padding:30px 32px;border-radius:24px;
+  color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;
+  background:linear-gradient(105deg,#2b2b2b,#4d4037)
+}
+.promo h2{margin:0 0 8px;font-size:30px}
+.promo p{margin:0;color:#ddd;font-size:14px;line-height:1.5}
+.promo .emoji{font-size:64px}
+
+footer{
+  margin-top:70px;background:#242424;color:#fff;padding:28px 20px
+}
+.footer-inner{
+  max-width:1140px;margin:auto;display:flex;justify-content:flex-start;gap:18px;align-items:center
+}
+.footer-inner p{margin:6px 0 0;color:#bfbfbf;font-size:13px}
+.footer-right{color:#b8b8b8;font-size:12px}
+
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:50
+}
+.overlay.show{display:block}
+.panel{
+  position:absolute;top:0;right:0;height:100%;width:min(450px,100%);
+  background:#fff;padding:24px;overflow:auto;box-shadow:-12px 0 36px rgba(0,0,0,.15)
+}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panelhead h2{margin:0;font-size:26px}
+.close{
+  width:38px;height:38px;border:0;border-radius:50%;background:#f2f2f2;font-size:22px
+}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.empty div{font-size:52px;margin-bottom:12px}
+.row{
+  display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--line)
+}
+.thumb{
+  width:58px;height:58px;border-radius:12px;overflow:hidden;background:#f5f5f5
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.row b{display:block;font-size:14px}
+.row small{display:block;color:var(--muted);margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{
+  border:0;background:#f3f3f3;width:24px;height:24px;border-radius:7px;font-weight:900
+}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:18px 0}
+.form{border-top:1px solid var(--line);padding-top:16px}
+.form h3{margin:0 0 12px}
+.form label{display:block;font-size:12px;color:#666;margin:10px 0 5px}
+.form input{
+  width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;outline:none
+}
+.form input:focus{border-color:var(--orange)}
+.form .primary{width:100%;margin-top:14px}
+
+@media (max-width: 820px){
+  .nav{flex-wrap:wrap}
+  .links{order:3;width:100%;justify-content:space-between}
+  .hero{min-height:380px}
+  .hero-copy{padding:34px 26px}
+  .benefits{grid-template-columns:1fr}
+  .products{grid-template-columns:repeat(2,1fr)}
+  .card-img{height:170px}
+  .promo{margin:48px 20px 0;padding:22px}
+  .promo .emoji{font-size:42px}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+}
+@media (max-width: 480px){
+  .products{grid-template-columns:1fr}
+  .head h2{font-size:30px}
+  .hero-copy{padding:28px 22px}
+  .panel{padding:18px}
+}
+
+.nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.accountbtn,.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:11px 14px;font-weight:700}
+.accountbtn:hover,.secondary:hover{background:#fff0e5;color:var(--orange-dark)}
+.form select,.order-card select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}.error{font-size:13px;color:#b3261e;line-height:1.4}.error:empty{display:none}
+.account-dialog{border:0;border-radius:20px;padding:25px;width:min(560px,calc(100% - 24px));max-height:85vh;overflow:auto;box-shadow:0 12px 50px #0003;color:var(--ink)}
+.account-dialog::backdrop{background:#0007}.account-dialog h2{margin:0}.account-dialog .form{border:0}.account-dialog .secondary{margin-top:10px}
+.order-card{padding:14px;border:1px solid var(--line);border-radius:12px;margin:12px 0;line-height:1.55;font-size:14px}.order-card p{margin:5px 0}.order-card select{margin-top:8px}.order-card .secondary{padding:7px 12px}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.price{white-space:nowrap}
+@media(max-width:480px){.nav{gap:8px}.nav-actions{gap:6px}.nav-actions button{padding:9px 10px}.links{gap:8px}.account-dialog{padding:18px}}
+</style>
+</head>
+<body>
+<div class="note">Учебный демонстрационный проект</div>
+
+<header>
+  <div class="nav">
+    <a href="#" class="logo-wrap">
+      <img src="dodo_logo_original.png" alt="Логотип Додо Пицца" class="logo-img">
+    </a>
+    <nav class="links">
+      <a href="#menu">Меню</a>
+      <a href="#why">Преимущества</a>
+      <a href="#delivery">Доставка</a>
+    </nav>
+    <div class="nav-actions"><button class="accountbtn" id="account">Войти</button><button class="cartbtn" id="open">Корзина <span class="count" id="count">0</span></button></div>
+  </div>
+</header>
+
+<div class="hero-wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">БЫСТРО · ВКУСНО · УДОБНО</div>
+      <h1>Пицца,<br>которую ждут</h1>
+      <p>Выбирайте любимые пиццы, добавляйте закуски и напитки, собирайте заказ в корзине и оформляйте его за несколько минут.</p>
+      <div class="hero-actions">
+        <a class="primary" href="#menu">Посмотреть меню</a>
+        <a class="ghost" href="#delivery">Как заказать</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="benefits" id="why">
+  <div class="benefit"><div class="icon">🍕</div><div><strong>Популярные блюда</strong><span>Самые любимые позиции в одном меню</span></div></div>
+  <div class="benefit"><div class="icon">⚡</div><div><strong>Быстрый выбор</strong><span>Удобные карточки товаров и фильтры</span></div></div>
+  <div class="benefit"><div class="icon">🛵</div><div><strong>Заказ онлайн</strong><span>Корзина и форма оформления в одном окне</span></div></div>
+</section>
+
+<main>
+  <section id="menu">
+    <div class="head">
+      <div>
+        <h2>Наше меню</h2>
+        <p>Простая учебная версия каталога товаров</p>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter active" data-cat="Все">Всё меню</button>
+      <button class="filter" data-cat="Пиццы">Пиццы</button>
+      <button class="filter" data-cat="Закуски">Закуски</button>
+      <button class="filter" data-cat="Напитки">Напитки</button>
+      <button class="filter" data-cat="Десерты">Десерты</button>
+    </div>
+
+    <div class="products" id="products"></div>
+  </section>
+</main>
+
+<section class="promo" id="delivery">
+  <div>
+    <h2>Устроим вкусный вечер?</h2>
+    <p>Соберите заказ в корзине — сайт автоматически посчитает итоговую стоимость.</p>
+  </div>
+  <div class="emoji">🍕</div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>ДОДО ПИЦЦА</strong>
+      <p>Учебный сайт для практики по разработке веб-приложений.</p>
+    </div>
+    
+  </div>
+</footer>
+
+<div class="overlay" id="overlay">
+  <aside class="panel">
+    <div class="panelhead">
+      <h2>Ваша корзина</h2>
+      <button class="close" id="close">×</button>
+    </div>
+    <div id="cart"></div>
+    <div class="form" id="form" style="display:none">
+      <h3>Данные для заказа</h3>
+      <form id="order">
+        <label for="customerName">Ваше имя</label>
+        <input id="customerName" required placeholder="Например, Анна">
+        <label for="customerPhone">Номер телефона</label>
+        <input id="customerPhone" required placeholder="+7 900 000-00-00">
+        <label for="customerAddress">Адрес доставки</label>
+        <input id="customerAddress" required placeholder="Улица, дом, квартира">
+        <label for="paymentMethod">Способ оплаты</label>
+        <select id="paymentMethod"><option value="demo">Демонстрационная оплата</option><option value="cash">При получении (демо)</option></select>
+        <p class="hint">Реальные деньги не списываются. Используйте тестовые данные.</p>
+        <p id="orderError" class="error" role="alert"></p>
+        <button class="primary" type="submit">Оформить заказ</button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<dialog id="accountDialog" class="account-dialog">
+  <div class="panelhead"><h2 id="accountTitle">Личный кабинет</h2><button class="close" id="accountClose" aria-label="Закрыть">×</button></div>
+  <div id="accountContent"></div>
+  <p id="accountError" class="error" role="alert"></p>
+</dialog>
+<script>
+let items = [];
+let user = null;
+
+let cart = {};
+try {const saved=JSON.parse(localStorage.getItem("dodoCartDemoV2") || "{}"); if(saved && typeof saved==="object" && !Array.isArray(saved)) cart=saved;} catch {}
+let currentCategory = "Все";
+
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString("ru-RU") + " ₽";
+
+function saveCart(){
+  localStorage.setItem("dodoCartDemoV2", JSON.stringify(cart));
+  $("count").textContent = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+}
+
+function renderProducts(){
+  const list = currentCategory === "Все" ? items : items.filter(item => item.category === currentCategory);
+  $("products").innerHTML = list.map(item => `
+    <article class="card">
+      <div class="card-img">
+        ${item.tag ? `<span class="tag">${esc(item.tag)}</span>` : ""}
+        <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async">
+      </div>
+      <div class="info">
+        <h3>${esc(item.name)}</h3>
+        <p>${esc(item.description)}</p>
+        <div class="bottom">
+          <span class="price">${money(item.price)}</span>
+          <button class="add" onclick="addToCart(${item.id})">+ В корзину</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function addToCart(id){
+  cart[id] = Math.min(99, (cart[id] || 0) + 1);
+  saveCart();
+  renderCart();
+  openCart();
+}
+
+function changeQty(id, delta){
+  cart[id] = Math.min(99, (cart[id] || 0) + delta);
+  if(cart[id] <= 0) delete cart[id];
+  saveCart();
+  renderCart();
+}
+
+function totalPrice(){
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const item = items.find(product => product.id === Number(id));
+    return sum + (item ? item.price * qty : 0);
+  }, 0);
+}
+
+function renderCart(){
+  const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && items.some(p=>p.id===Number(id)));
+  if(!entries.length){
+    $("cart").innerHTML = `<div class="empty"><div>🛒</div><strong>Корзина пока пустая</strong><p>Добавьте что-нибудь из меню.</p></div>`;
+    $("form").style.display = "none";
+    return;
+  }
+
+  $("cart").innerHTML = entries.map(([id, qty]) => {
+    const item = items.find(product => product.id === Number(id));
+    return `
+      <div class="row">
+        <div class="thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async"></div>
+        <div>
+          <b>${esc(item.name)}</b>
+          <small>${money(item.price)} за шт.</small>
+          <div class="qty">
+            <button onclick="changeQty(${item.id}, -1)">−</button>
+            <span>${qty}</span>
+            <button onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+        <b>${money(item.price * qty)}</b>
+      </div>
+    `;
+  }).join("") + `<div class="total"><span>Итого</span><span>${money(totalPrice())}</span></div>`;
+
+  $("form").style.display = "block";
+}
+
+function openCart(){
+  $("overlay").classList.add("show");
+  renderCart();
+}
+
+function closeCart(){
+  $("overlay").classList.remove("show");
+}
+
+$("open").onclick = openCart;
+$("close").onclick = closeCart;
+$("overlay").onclick = event => {
+  if(event.target === $("overlay")) closeCart();
+};
+
+$("filters").onclick = event => {
+  const button = event.target.closest("[data-cat]");
+  if(!button) return;
+  currentCategory = button.dataset.cat;
+  document.querySelectorAll(".filter").forEach(filter => filter.classList.toggle("active", filter === button));
+  renderProducts();
+};
+
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(path,method="GET",data){
+  const options={method,credentials:"same-origin"};
+  if(method!=="GET"){options.headers={"Content-Type":"application/json"};options.body=JSON.stringify(data??{});}
+  const res=await fetch("/api/"+path,options);const result=await res.json();
+  if(!res.ok) throw new Error(result.error||"Ошибка сервера");return result;
+}
+function showUser(){ $("account").textContent=user?(user.role==="admin"?"Админ-панель":"Мой кабинет"):"Войти"; if(user && !$("customerName").value) $("customerName").value=user.name; }
+const statusNames={new:"Новый",preparing:"Готовится",delivered:"Доставлен",cancelled:"Отменён"};
+const payNames={demo_paid:"Демо-оплачено",pending:"При получении (демо)"};
+function authForm(register=false){
+  $("accountTitle").textContent=register?"Регистрация":"Вход";
+  $("accountError").textContent="";
+  $("accountContent").innerHTML=`<form class="form" id="authForm">${register?'<label>Имя</label><input id="authName" required minlength="2" maxlength="80" autocomplete="name">':''}<label>Логин</label><input id="authLogin" required autocomplete="username" placeholder="ivan"><label>Пароль</label><input id="authPassword" type="password" required autocomplete="${register?'new-password':'current-password'}" ${register?'minlength="8"':''}><button class="primary" type="submit">${register?'Зарегистрироваться':'Войти'}</button></form><button class="secondary" id="switchAuth">${register?'Уже есть аккаунт? Войти':'Создать аккаунт'}</button><p class="hint">Учебный сайт. Используйте вымышленные данные.</p>`;
+  $("switchAuth").onclick=()=>authForm(!register);
+  $("authForm").onsubmit=async e=>{e.preventDefault(); const b=e.target.querySelector('button');b.disabled=true;$("accountError").textContent="";try{user=await api(register?"register":"login","POST",{name:register?$("authName").value:"",login:$("authLogin").value,password:$("authPassword").value});showUser(); if($("overlay").classList.contains("show")) $("accountDialog").close(); else await showAccount();}catch(err){$("accountError").textContent=err.message;}finally{b.disabled=false;}};
+}
+async function showAccount(){
+  $("accountError").textContent="";
+  if(!user){authForm();return;}
+  const admin=user.role==="admin";$("accountTitle").textContent=admin?"Панель администратора":"Личный кабинет";
+  $("accountContent").innerHTML=`<p>Здравствуйте, ${esc(user.name)}!</p><div class="account-actions"><button id="refreshOrders" class="secondary">Обновить</button><button id="logout" class="secondary">Выйти</button></div><h3>${admin?'Все заказы':'Мои заказы'}</h3><div id="orderList">Загрузка…</div>`;
+  $("refreshOrders").onclick=showAccount;$("logout").onclick=async()=>{try{await api("logout","POST",{});user=null;$("customerName").value="";showUser();authForm();}catch(e){$("accountError").textContent=e.message;}};
+  try {const records=await api(admin?"admin/orders":"orders");$("orderList").innerHTML=records.length?records.map(o=>`<div class="order-card"><b>Заказ №${o.id} · ${money(o.total)}</b><p>${esc(statusNames[o.status])} · ${esc(payNames[o.payment])}</p><p>${o.items.map(i=>`${esc(i.name)} × ${i.quantity}`).join(', ')}</p>${admin?`<p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p><select aria-label="Статус заказа" id="status${o.id}">${Object.entries(statusNames).map(([v,n])=>`<option value="${v}" ${v===o.status?'selected':''}>${n}</option>`).join('')}</select><button class="secondary" data-order="${o.id}">Сохранить статус</button>`:''}</div>`).join(''):'<p class="hint">Заказов пока нет.</p>';
+  $("orderList").querySelectorAll('[data-order]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('admin/orders/'+b.dataset.order,'PATCH',{status:$("status"+b.dataset.order).value});await showAccount();}catch(e){$("accountError").textContent=e.message;b.disabled=false;}});
+  }catch(e){$("accountError").textContent=e.message;}
+}
+function openAccount(){if(!$("accountDialog").open) $("accountDialog").showModal();showAccount();}
+$("account").onclick=openAccount;$("accountClose").onclick=()=>$("accountDialog").close();
+$("order").onsubmit=async event=>{
+  event.preventDefault();$("orderError").textContent="";
+  if(!user){$("orderError").textContent="Войдите или зарегистрируйтесь, затем оформите заказ.";openAccount();return;}
+  const button=event.target.querySelector('button');button.disabled=true;
+  try {const result=await api('orders','POST',{name:$("customerName").value,phone:$("customerPhone").value,address:$("customerAddress").value,items:cart,method:$("paymentMethod").value});cart={};saveCart();$("cart").innerHTML=`<div class="empty"><div>✅</div><strong>Заказ №${result.id} оформлен!</strong><p>Сумма: ${money(result.total)}. ${esc(payNames[result.payment])}.</p><p>Заказ сохранён в базе данных.</p><button class="secondary" onclick="closeCart();openAccount()">Мои заказы</button></div>`;$("form").style.display="none";event.target.reset();showUser();}catch(e){$("orderError").textContent=e.message;}finally{button.disabled=false;}
+};
+async function init(){try{items=await api('products');user=await api('me');cart=Object.fromEntries(Object.entries(cart).filter(([id,qty])=>items.some(p=>p.id===Number(id))&&Number.isInteger(qty)&&qty>0&&qty<=99));renderProducts();saveCart();renderCart();showUser();}catch(e){$("products").textContent="Не удалось загрузить каталог. Запустите сайт через файл «Запустить сайт.bat».";}}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+ЗАГРУЗКА ПРОЕКТА НА GITHUB
+
+Подготовленная папка проекта: DodoPizza_PP
+
+1. Создайте аккаунт на https://github.com, если его ещё нет.
+2. Нажмите New repository.
+3. Имя репозитория: dodo-pizza-practice
+4. Рекомендую выбрать Private (закрытый доступ), потому что в папке есть отчётные документы и скриншоты.
+5. Не ставьте галочки Add a README file, .gitignore или License — они уже подготовлены в проекте.
+6. Нажмите Create repository.
+
+Затем откройте PowerShell в папке DodoPizza_PP и выполните команды по очереди:
+
+git init
+git add .
+git commit -m "Initial DodoPizza practice project"
+git branch -M main
+git remote add origin https://github.com/ВАШ_ЛОГИН/dodo-pizza-practice.git
+git push -u origin main
+
+В последней команде замените ВАШ_ЛОГИН на свой логин GitHub.
+При первом push GitHub может открыть окно авторизации в браузере.
+
+Проверка:
+- откройте страницу созданного репозитория;
+- убедитесь, что видны README.md, app.py, папки site, server, tests, docs, listings и screenshots;
+- не публикуйте реальные пароли, токены или персональные данные.
+
+Если Git сообщает, что не указаны имя и email автора коммита, сначала выполните:
+git config --global user.name "Ваше имя"
+git config --global user.email "Почта аккаунта GitHub"
+
+Важно:
+- Проект является учебным и рассчитан на локальный запуск.
+- Демонстрационная оплата не списывает деньги.
+- Для реального публичного размещения приложения потребуются отдельная настройка безопасности и сервер.

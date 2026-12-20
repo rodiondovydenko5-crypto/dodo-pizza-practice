@@ -1,0 +1,146 @@
+let items = [];
+let user = null;
+
+let cart = {};
+try {const saved=JSON.parse(localStorage.getItem("dodoCartDemoV2") || "{}"); if(saved && typeof saved==="object" && !Array.isArray(saved)) cart=saved;} catch {}
+let currentCategory = "Все";
+
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString("ru-RU") + " ₽";
+
+function saveCart(){
+  localStorage.setItem("dodoCartDemoV2", JSON.stringify(cart));
+  $("count").textContent = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+}
+
+function renderProducts(){
+  const list = currentCategory === "Все" ? items : items.filter(item => item.category === currentCategory);
+  $("products").innerHTML = list.map(item => `
+    <article class="card">
+      <div class="card-img">
+        ${item.tag ? `<span class="tag">${esc(item.tag)}</span>` : ""}
+        <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async">
+      </div>
+      <div class="info">
+        <h3>${esc(item.name)}</h3>
+        <p>${esc(item.description)}</p>
+        <div class="bottom">
+          <span class="price">${money(item.price)}</span>
+          <button class="add" onclick="addToCart(${item.id})">+ В корзину</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function addToCart(id){
+  cart[id] = Math.min(99, (cart[id] || 0) + 1);
+  saveCart();
+  renderCart();
+  openCart();
+}
+
+function changeQty(id, delta){
+  cart[id] = Math.min(99, (cart[id] || 0) + delta);
+  if(cart[id] <= 0) delete cart[id];
+  saveCart();
+  renderCart();
+}
+
+function totalPrice(){
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const item = items.find(product => product.id === Number(id));
+    return sum + (item ? item.price * qty : 0);
+  }, 0);
+}
+
+function renderCart(){
+  const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && items.some(p=>p.id===Number(id)));
+  if(!entries.length){
+    $("cart").innerHTML = `<div class="empty"><div>🛒</div><strong>Корзина пока пустая</strong><p>Добавьте что-нибудь из меню.</p></div>`;
+    $("form").style.display = "none";
+    return;
+  }
+
+  $("cart").innerHTML = entries.map(([id, qty]) => {
+    const item = items.find(product => product.id === Number(id));
+    return `
+      <div class="row">
+        <div class="thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async"></div>
+        <div>
+          <b>${esc(item.name)}</b>
+          <small>${money(item.price)} за шт.</small>
+          <div class="qty">
+            <button onclick="changeQty(${item.id}, -1)">−</button>
+            <span>${qty}</span>
+            <button onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+        <b>${money(item.price * qty)}</b>
+      </div>
+    `;
+  }).join("") + `<div class="total"><span>Итого</span><span>${money(totalPrice())}</span></div>`;
+
+  $("form").style.display = "block";
+}
+
+function openCart(){
+  $("overlay").classList.add("show");
+  renderCart();
+}
+
+function closeCart(){
+  $("overlay").classList.remove("show");
+}
+
+$("open").onclick = openCart;
+$("close").onclick = closeCart;
+$("overlay").onclick = event => {
+  if(event.target === $("overlay")) closeCart();
+};
+
+$("filters").onclick = event => {
+  const button = event.target.closest("[data-cat]");
+  if(!button) return;
+  currentCategory = button.dataset.cat;
+  document.querySelectorAll(".filter").forEach(filter => filter.classList.toggle("active", filter === button));
+  renderProducts();
+};
+
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(path,method="GET",data){
+  const options={method,credentials:"same-origin"};
+  if(method!=="GET"){options.headers={"Content-Type":"application/json"};options.body=JSON.stringify(data??{});}
+  const res=await fetch("/api/"+path,options);const result=await res.json();
+  if(!res.ok) throw new Error(result.error||"Ошибка сервера");return result;
+}
+function showUser(){ $("account").textContent=user?(user.role==="admin"?"Админ-панель":"Мой кабинет"):"Войти"; if(user && !$("customerName").value) $("customerName").value=user.name; }
+const statusNames={new:"Новый",preparing:"Готовится",delivered:"Доставлен",cancelled:"Отменён"};
+const payNames={demo_paid:"Демо-оплачено",pending:"При получении (демо)"};
+function authForm(register=false){
+  $("accountTitle").textContent=register?"Регистрация":"Вход";
+  $("accountError").textContent="";
+  $("accountContent").innerHTML=`<form class="form" id="authForm">${register?'<label>Имя</label><input id="authName" required minlength="2" maxlength="80" autocomplete="name">':''}<label>Логин</label><input id="authLogin" required autocomplete="username" placeholder="ivan"><label>Пароль</label><input id="authPassword" type="password" required autocomplete="${register?'new-password':'current-password'}" ${register?'minlength="8"':''}><button class="primary" type="submit">${register?'Зарегистрироваться':'Войти'}</button></form><button class="secondary" id="switchAuth">${register?'Уже есть аккаунт? Войти':'Создать аккаунт'}</button><p class="hint">Учебный сайт. Используйте вымышленные данные.</p>`;
+  $("switchAuth").onclick=()=>authForm(!register);
+  $("authForm").onsubmit=async e=>{e.preventDefault(); const b=e.target.querySelector('button');b.disabled=true;$("accountError").textContent="";try{user=await api(register?"register":"login","POST",{name:register?$("authName").value:"",login:$("authLogin").value,password:$("authPassword").value});showUser(); if($("overlay").classList.contains("show")) $("accountDialog").close(); else await showAccount();}catch(err){$("accountError").textContent=err.message;}finally{b.disabled=false;}};
+}
+async function showAccount(){
+  $("accountError").textContent="";
+  if(!user){authForm();return;}
+  const admin=user.role==="admin";$("accountTitle").textContent=admin?"Панель администратора":"Личный кабинет";
+  $("accountContent").innerHTML=`<p>Здравствуйте, ${esc(user.name)}!</p><div class="account-actions"><button id="refreshOrders" class="secondary">Обновить</button><button id="logout" class="secondary">Выйти</button></div><h3>${admin?'Все заказы':'Мои заказы'}</h3><div id="orderList">Загрузка…</div>`;
+  $("refreshOrders").onclick=showAccount;$("logout").onclick=async()=>{try{await api("logout","POST",{});user=null;$("customerName").value="";showUser();authForm();}catch(e){$("accountError").textContent=e.message;}};
+  try {const records=await api(admin?"admin/orders":"orders");$("orderList").innerHTML=records.length?records.map(o=>`<div class="order-card"><b>Заказ №${o.id} · ${money(o.total)}</b><p>${esc(statusNames[o.status])} · ${esc(payNames[o.payment])}</p><p>${o.items.map(i=>`${esc(i.name)} × ${i.quantity}`).join(', ')}</p>${admin?`<p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p><select aria-label="Статус заказа" id="status${o.id}">${Object.entries(statusNames).map(([v,n])=>`<option value="${v}" ${v===o.status?'selected':''}>${n}</option>`).join('')}</select><button class="secondary" data-order="${o.id}">Сохранить статус</button>`:''}</div>`).join(''):'<p class="hint">Заказов пока нет.</p>';
+  $("orderList").querySelectorAll('[data-order]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('admin/orders/'+b.dataset.order,'PATCH',{status:$("status"+b.dataset.order).value});await showAccount();}catch(e){$("accountError").textContent=e.message;b.disabled=false;}});
+  }catch(e){$("accountError").textContent=e.message;}
+}
+function openAccount(){if(!$("accountDialog").open) $("accountDialog").showModal();showAccount();}
+$("account").onclick=openAccount;$("accountClose").onclick=()=>$("accountDialog").close();
+$("order").onsubmit=async event=>{
+  event.preventDefault();$("orderError").textContent="";
+  if(!user){$("orderError").textContent="Войдите или зарегистрируйтесь, затем оформите заказ.";openAccount();return;}
+  const button=event.target.querySelector('button');button.disabled=true;
+  try {const result=await api('orders','POST',{name:$("customerName").value,phone:$("customerPhone").value,address:$("customerAddress").value,items:cart,method:$("paymentMethod").value});cart={};saveCart();$("cart").innerHTML=`<div class="empty"><div>✅</div><strong>Заказ №${result.id} оформлен!</strong><p>Сумма: ${money(result.total)}. ${esc(payNames[result.payment])}.</p><p>Заказ сохранён в базе данных.</p><button class="secondary" onclick="closeCart();openAccount()">Мои заказы</button></div>`;$("form").style.display="none";event.target.reset();showUser();}catch(e){$("orderError").textContent=e.message;}finally{button.disabled=false;}
+};
+async function init(){try{items=await api('products');user=await api('me');cart=Object.fromEntries(Object.entries(cart).filter(([id,qty])=>items.some(p=>p.id===Number(id))&&Number.isInteger(qty)&&qty>0&&qty<=99));renderProducts();saveCart();renderCart();showUser();}catch(e){$("products").textContent="Не удалось загрузить каталог. Запустите сайт через файл «Запустить сайт.bat».";}}
+init();
